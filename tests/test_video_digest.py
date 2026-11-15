@@ -675,6 +675,7 @@ class VideoDigestTest(unittest.TestCase):
                           ("TikTok", "Instagram", "Youtube", "Twitter")],
                          ["TikTok", "Instagram", "YouTube", "X"])
         self.assertEqual(mod.platform_name({}), "")
+        self.assertEqual(mod.platform_name({"extractor_key": "Generic"}), "")
 
     def test_tg_len_counts_emoji_as_two(self):
         mod = load_module()

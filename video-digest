@@ -72,8 +72,8 @@ title and description only, and write "none" for the post.
 Rules for the post (the same text goes to X and to LinkedIn):
 - Credit the creator by name, never with an @ handle: a handle from the video's platform tags a \
 stranger on X. Use a real name only when the title, description, channel or uploader name \
-states it; otherwise use the channel name, else the uploader name, without @. Name the \
-platform with it the first time, like "Motiversity on TikTok", so a reader can match the name to \
+states it; otherwise use the channel name, else the uploader name, without @. When the \
+platform is given, name it with the creator the first time, like "Motiversity on TikTok", so a reader can match the name to \
 the account behind the video link. Never guess who speaks in a clip.
 - Ivan's note (right after the transcript below) is his own reaction to the \
 video. It is the only source of his opinions and feelings. Other facts about him you may use: \
@@ -445,11 +445,12 @@ def voice_guide():
     return text
 
 
-PLATFORM_NAMES = {"Youtube": "YouTube", "Twitter": "X"}
+PLATFORM_NAMES = {"Youtube": "YouTube", "Twitter": "X", "Generic": ""}
 
 
 def platform_name(info):
-    """The site of the video as people call it: yt-dlp says "Youtube" and "Twitter"."""
+    """The site of the video as people call it: yt-dlp says "Youtube" and "Twitter", and
+    "Generic" for a site it has no extractor for (no platform then)."""
     key = info.get("extractor_key") or ""
     return PLATFORM_NAMES.get(key, key)
 
