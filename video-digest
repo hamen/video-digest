@@ -70,8 +70,10 @@ Rules for all sections:
 title and description only, and write "none" for the post.
 
 Rules for the post (the same text goes to X and to LinkedIn):
-- Credit the creator. Use a real name only when the title, description or uploader name states \
-it; otherwise use the uploader handle with @. Never guess who speaks in a clip.
+- Credit the creator by name, never with an @ handle: a handle from the video's platform tags a \
+stranger on X. Use a real name only when the title, description, channel or uploader name \
+states it; otherwise use the channel name, else the uploader name, without @. Never guess who \
+speaks in a clip.
 - Ivan's note (right after the transcript below) is his own reaction to the \
 video. It is the only source of his opinions and feelings. Other facts about him you may use: \
 he builds and ships indie mobile apps in public, and he has 15 years of Android experience; use \
@@ -98,6 +100,7 @@ rewrite every sentence that matches one. Never invent a fact to replace a patter
 sentence instead. A closing line of wisdom (C-05, R-09) is the most common hit: end on a fact.
 
 Title: {title}
+Channel: {channel}
 Uploader: {uploader}
 Duration: {duration} s
 Description: {description}
@@ -446,7 +449,8 @@ def summarize(folder, note=""):
     transcript_path = folder / "transcript.txt"
     transcript = transcript_path.read_text().strip() if transcript_path.exists() else ""
     prompt = PROMPT.format(
-        title=info.get("title", ""), uploader=info.get("uploader", ""),
+        title=info.get("title", ""), channel=info.get("channel", ""),
+        uploader=info.get("uploader", ""),
         duration=info.get("duration", ""), description=(info.get("description") or "")[:1500],
         transcript=transcript[:60000])
     # Concatenated, not formatted: the note is free text and may hold braces.
@@ -493,7 +497,7 @@ def process_one(item):
     sections = parse_sections(summary)
     # Store the drafts as the message shows them: a button publishes exactly what was seen.
     for key, budget in DRAFT_BUDGETS.items():
-        sections[key] = with_link(sections[key], item["url"], budget)
+        sections[key] = with_link(untag(sections[key]), item["url"], budget)
     return {"folder": str(folder), "title": info.get("title") or item["url"],
             "uploader": info.get("uploader") or "", "duration": info.get("duration"),
             **sections}
@@ -586,6 +590,16 @@ def clip(text, budget):
     while tg_len(text) > budget and text:
         text = text[: max(0, int(len(text) * 0.9) - 1)].rstrip() + "…"
     return text
+
+
+MENTION_RE = re.compile(r"(?<![\w.@])@(?=\w)")
+
+
+def untag(text):
+    """Drop the @ of every mention. A handle from TikTok or Instagram is often a different
+    person on X, so the post names the creator and tags nobody (Ivan, 2026-11-15). An @ inside
+    a word, like an email address, stays."""
+    return MENTION_RE.sub("", text)
 
 
 def with_link(text, url, budget):

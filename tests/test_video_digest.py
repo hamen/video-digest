@@ -301,6 +301,7 @@ class VideoDigestTest(unittest.TestCase):
         self.assertIn("Never invent an event", prompt)
         self.assertIn("no emoji, no em dashes", prompt)
         self.assertIn("the same text goes to X and to LinkedIn", prompt)
+        self.assertIn("never with an @ handle", prompt)
 
     # ---- real-time messages
 
@@ -648,6 +649,18 @@ class VideoDigestTest(unittest.TestCase):
         self.press(f"vd:{item['id']}:both")
         self.assertEqual(self.posts()[0], 'post bird ["tweet", "--", "the LinkedIn text"]')
         self.assertIn("--text=the LinkedIn text", self.posts()[1])
+
+    def test_processed_draft_has_no_mention(self):
+        self.queue("https://youtu.be/one?title=%40maker")
+        self.run_tool("process", FAKE_SUM="sections")
+        self.assertTrue(self.items()[0]["post"].startswith("Post about maker."))
+
+    def test_untag_names_the_creator_and_tags_nobody(self):
+        mod = load_module()
+        self.assertEqual(mod.untag("A clip from @motiversity says (@joker_of_tt) and @a.b"),
+                         "A clip from motiversity says (joker_of_tt) and a.b")
+        self.assertEqual(mod.untag("mail me at ivan@example.com or @ alone"),
+                         "mail me at ivan@example.com or @ alone")
 
     def test_tg_len_counts_emoji_as_two(self):
         mod = load_module()
