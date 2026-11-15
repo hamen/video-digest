@@ -15,7 +15,8 @@ out across the day, one tap each.
    [`grab`](https://github.com/hamen/video-grabber) downloads and transcribes the video, and
    `claude -p --model sonnet` writes the summary and one draft, in plain sentences that work on
    both X and LinkedIn (I have X Premium, so the 280 limit does not apply). The draft credits the
-   creator by name, never with an @ (a TikTok handle is often someone else on X), may use only two facts about me, and must invent nothing. The code adds the video
+   creator by name, never with an @ (a TikTok handle is often someone else on X), may
+   use only two facts about me, and must invent nothing. The code adds the video
    link at the end. Then one message per
    video, with buttons. A link that fails twice gets a failure message without buttons.
 3. **Buttons**: all three post the same draft. "Post on 𝕏" goes through Buffer when

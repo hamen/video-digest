@@ -653,7 +653,9 @@ class VideoDigestTest(unittest.TestCase):
     def test_processed_draft_has_no_mention(self):
         self.queue("https://youtu.be/one?title=%40maker")
         self.run_tool("process", FAKE_SUM="sections")
-        self.assertTrue(self.items()[0]["post"].startswith("Post about maker."))
+        post = self.items()[0]["post"]
+        self.assertTrue(post.startswith("Post about maker."))
+        self.assertNotIn("@", post)
 
     def test_untag_names_the_creator_and_tags_nobody(self):
         mod = load_module()
@@ -661,6 +663,9 @@ class VideoDigestTest(unittest.TestCase):
                          "A clip from motiversity says (joker_of_tt) and a.b")
         self.assertEqual(mod.untag("mail me at ivan@example.com or @ alone"),
                          "mail me at ivan@example.com or @ alone")
+        self.assertEqual(mod.untag("see https://www.tiktok.com/@user/video/1 now"),
+                         "see https://www.tiktok.com/@user/video/1 now")
+        self.assertEqual(mod.untag("hi.@one and @@two"), "hi.one and two")
 
     def test_tg_len_counts_emoji_as_two(self):
         mod = load_module()

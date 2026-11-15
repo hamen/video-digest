@@ -592,13 +592,13 @@ def clip(text, budget):
     return text
 
 
-MENTION_RE = re.compile(r"(?<![\w.@])@(?=\w)")
+MENTION_RE = re.compile(r"(?<![\w/@])@+(?=\w)")
 
 
 def untag(text):
     """Drop the @ of every mention. A handle from TikTok or Instagram is often a different
-    person on X, so the post names the creator and tags nobody (Ivan, 2026-11-15). An @ inside
-    a word, like an email address, stays."""
+    person on X, so the post names the creator and tags nobody (Ivan's choice). An @ after a
+    letter or a slash stays: an email address, or a link like tiktok.com/@user."""
     return MENTION_RE.sub("", text)
 
 
