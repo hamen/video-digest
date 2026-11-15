@@ -302,6 +302,8 @@ class VideoDigestTest(unittest.TestCase):
         self.assertIn("no emoji, no em dashes", prompt)
         self.assertIn("the same text goes to X and to LinkedIn", prompt)
         self.assertIn("never with an @ handle", prompt)
+        self.assertIn('like "Motiversity on TikTok"', prompt)
+        self.assertIn("\\nPlatform: TikTok\\n", prompt)
 
     # ---- real-time messages
 
@@ -666,6 +668,14 @@ class VideoDigestTest(unittest.TestCase):
         self.assertEqual(mod.untag("see https://www.tiktok.com/@user/video/1 now"),
                          "see https://www.tiktok.com/@user/video/1 now")
         self.assertEqual(mod.untag("hi.@one and @@two"), "hi.one and two")
+
+    def test_platform_names_read_like_people_say_them(self):
+        mod = load_module()
+        self.assertEqual([mod.platform_name({"extractor_key": k}) for k in
+                          ("TikTok", "Instagram", "Youtube", "Twitter")],
+                         ["TikTok", "Instagram", "YouTube", "X"])
+        self.assertEqual(mod.platform_name({}), "")
+        self.assertEqual(mod.platform_name({"extractor_key": "Generic"}), "")
 
     def test_tg_len_counts_emoji_as_two(self):
         mod = load_module()

@@ -36,7 +36,7 @@ if q.get("mode") == "fail":
 folder = Path(out) / hashlib.sha1(url.encode()).hexdigest()[:8]
 folder.mkdir(parents=True, exist_ok=True)
 (folder / "video.info.json").write_text(json.dumps(
-    {"title": q.get("title", "A video"), "uploader": "creator", "duration": 42,
+    {"title": q.get("title", "A video"), "uploader": "creator", "extractor_key": "TikTok", "duration": 42,
      "description": "desc"}))
 (folder / "transcript.txt").write_text("" if q.get("mode") == "silent" else f"spoken words of {url}\n")
 print(folder)

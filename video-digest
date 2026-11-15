@@ -72,8 +72,9 @@ title and description only, and write "none" for the post.
 Rules for the post (the same text goes to X and to LinkedIn):
 - Credit the creator by name, never with an @ handle: a handle from the video's platform tags a \
 stranger on X. Use a real name only when the title, description, channel or uploader name \
-states it; otherwise use the channel name, else the uploader name, without @. Never guess who \
-speaks in a clip.
+states it; otherwise use the channel name, else the uploader name, without @. When the \
+platform is given, name it with the creator the first time, like "Motiversity on TikTok", so a reader can match the name to \
+the account behind the video link. Never guess who speaks in a clip.
 - Ivan's note (right after the transcript below) is his own reaction to the \
 video. It is the only source of his opinions and feelings. Other facts about him you may use: \
 he builds and ships indie mobile apps in public, and he has 15 years of Android experience; use \
@@ -100,6 +101,7 @@ rewrite every sentence that matches one. Never invent a fact to replace a patter
 sentence instead. A closing line of wisdom (C-05, R-09) is the most common hit: end on a fact.
 
 Title: {title}
+Platform: {platform}
 Channel: {channel}
 Uploader: {uploader}
 Duration: {duration} s
@@ -443,13 +445,24 @@ def voice_guide():
     return text
 
 
+PLATFORM_NAMES = {"Youtube": "YouTube", "Twitter": "X", "Generic": ""}
+
+
+def platform_name(info):
+    """The site of the video as people call it: yt-dlp says "Youtube" and "Twitter", and
+    "Generic" for a site it has no extractor for (no platform then)."""
+    key = info.get("extractor_key") or ""
+    return PLATFORM_NAMES.get(key, key)
+
+
 def summarize(folder, note=""):
     info_path = folder / "video.info.json"
     info = json.loads(info_path.read_text()) if info_path.exists() else {}
     transcript_path = folder / "transcript.txt"
     transcript = transcript_path.read_text().strip() if transcript_path.exists() else ""
     prompt = PROMPT.format(
-        title=info.get("title", ""), channel=info.get("channel", ""),
+        title=info.get("title", ""), platform=platform_name(info),
+        channel=info.get("channel", ""),
         uploader=info.get("uploader", ""),
         duration=info.get("duration", ""), description=(info.get("description") or "")[:1500],
         transcript=transcript[:60000])
