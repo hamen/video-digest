@@ -594,6 +594,48 @@ class VideoDigestTest(unittest.TestCase):
         self.press("something:else", update_id=51)
         self.assertEqual(self.posts(), [])
 
+    def test_standup_press_goes_to_the_inbox(self):
+        inbox = self.tmp / "inbox"
+        self.env["VD_STANDUP_INBOX"] = str(inbox)
+        self.press("publish:2026-11-16:x", update_id=77)
+        cb = {"id": "cb77", "from": {"id": int(OWNER)}, "data": "publish:2026-11-16:x",
+              "message": {"message_id": 1, "chat": {"id": int(OWNER)}}}
+        self.assertEqual(json.loads((inbox / "77.json").read_text()),
+                         {"update_id": 77, "callback_query": cb})
+        self.assertEqual(sorted(p.name for p in inbox.iterdir()), ["77.json"])
+        self.assertEqual(inbox.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(self.tg.calls[-1], ("answerCallbackQuery", {
+            "callback_query_id": "cb77",
+            "text": "Received. The standup publisher posts within a minute."}))
+        self.assertEqual((self.tmp / "state" / "telegram-offset").read_text(), "78")
+        self.assertEqual(self.posts(), [])
+
+    def test_stranger_standup_press_writes_nothing(self):
+        inbox = self.tmp / "inbox"
+        self.env["VD_STANDUP_INBOX"] = str(inbox)
+        self.press("publish:2026-11-16:x", who="999")
+        self.assertFalse(inbox.exists())
+        self.assertEqual(self.tg.calls[-1][1]["text"], "Not allowed.")
+
+    def test_standup_press_without_inbox_is_unknown(self):
+        for update_id, value in ((50, None), (51, "")):
+            self.env.pop("VD_STANDUP_INBOX", None)
+            if value is not None:
+                self.env["VD_STANDUP_INBOX"] = value
+            self.press("publish:2026-11-16:x", update_id=update_id)
+            self.assertEqual(self.tg.calls[-1][1]["text"], "Unknown button.")
+
+    def test_unwritable_inbox_does_not_ack_the_press(self):
+        blocker = self.tmp / "not-a-dir"
+        blocker.write_text("")
+        self.env["VD_STANDUP_INBOX"] = str(blocker / "inbox")
+        self.tg.updates = [{"update_id": 90, "callback_query": {
+            "id": "cb90", "from": {"id": int(OWNER)}, "data": "publish:2026-11-16:x"}}]
+        r = self.run_tool("listen", "--once")
+        self.assertEqual(r.returncode, 1)
+        self.assertFalse((self.tmp / "state" / "telegram-offset").exists())
+        self.assertNotIn("answerCallbackQuery", [m for m, _ in self.tg.calls])
+
     # ---- message packing
 
     def test_long_html_title_is_clipped_before_escaping(self):

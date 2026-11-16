@@ -20,6 +20,8 @@ Config (environment; the systemd units load it from the files named in the READM
                        ~/code/ai-slop-detector/skills/ai-slop-detector/SKILL.md; missing = fail)
   VD_VOICE_FILE        ivan-x-voice skill: Ivan's voice in the draft (default
                        ~/.agents/skills/ivan-x-voice/SKILL.md; missing = fail)
+  VD_STANDUP_INBOX     directory: hand the standup's publish: button presses over to the
+                       standup publisher as <update_id>.json files (optional; unset = ignore)
   TELEGRAM_API         Bot API base URL (default https://api.telegram.org; tests override it)
 """
 import contextlib
@@ -290,13 +292,31 @@ def claim(item_id_, dest):
         return draft, None
 
 
-def handle_callback(cb, owner):
+def hand_to_standup(inbox, update_id, cb):
+    """The standup's buttons live on this bot, and Telegram allows one getUpdates reader per
+    bot. So the press goes to the standup publisher as a file, written atomically. A failed
+    write raises OSError: the listen loop does not ack, and Telegram resends the update."""
+    inbox = Path(inbox)
+    inbox.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = inbox / f"{update_id}.json"
+    partial = inbox / f"{update_id}.json.partial"
+    partial.write_text(json.dumps({"update_id": update_id, "callback_query": cb}))
+    os.replace(partial, path)
+    log(f"standup press {update_id} handed to {path}")
+    answer(cb, "Received. The standup publisher posts within a minute.")
+
+
+def handle_callback(cb, owner, update_id=None):
     """Publish the drafts of one item when the owner presses a button.
 
     Each destination is recorded the moment it succeeds, so a second press, or a press
     after a partial failure, never posts the same draft twice."""
     if str(cb.get("from", {}).get("id")) != owner:
         answer(cb, "Not allowed.")
+        return
+    inbox = os.environ.get("VD_STANDUP_INBOX")
+    if inbox and update_id is not None and (cb.get("data") or "").startswith("publish:"):
+        hand_to_standup(inbox, update_id, cb)
         return
     parts = (cb.get("data") or "").split(":")
     if len(parts) != 3 or parts[0] != "vd" or parts[2] not in TARGETS:
@@ -335,7 +355,7 @@ def handle_callback(cb, owner):
 
 def handle_update(update, owner):
     if update.get("callback_query"):
-        handle_callback(update["callback_query"], owner)
+        handle_callback(update["callback_query"], owner, update.get("update_id"))
     elif update.get("message"):
         handle_message(update["message"], owner)
 
