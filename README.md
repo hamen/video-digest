@@ -90,6 +90,14 @@ The tests run with fakes for Telegram, grab, the summarizer and the posting CLIs
 
 MIT, see [LICENSE](LICENSE).
 
+## Standup buttons
+
+The daily standup posts its publish buttons on the same bot. Telegram allows one `getUpdates`
+reader per bot, and `video-digest listen` is that reader. Set `VD_STANDUP_INBOX` to a directory:
+each `publish:` press from the owner is then written there as `<update_id>.json`
+(`{"update_id": ..., "callback_query": ...}`, atomically), and the standup publisher reads it.
+A press from anyone else writes nothing. Without the variable, those presses get "Unknown button."
+
 ## Operate
 
 ```bash
