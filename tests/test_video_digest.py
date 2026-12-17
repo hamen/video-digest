@@ -462,7 +462,7 @@ class VideoDigestTest(unittest.TestCase):
         self.assertIn("no '## Patterns' section", self.items()[0]["error"])
         self.assertFalse([l for l in self.log.read_text().splitlines() if l.startswith("prompt ")])
 
-    def test_default_grab_names_the_keyring(self):
+    def test_default_grab_names_the_keyring_and_the_profile(self):
         mod = load_module()
         env = {k: v for k, v in self.env.items() if k != "VD_GRAB"}
         done = subprocess.CompletedProcess([], 1, "", "grab: stop here")
@@ -471,7 +471,7 @@ class VideoDigestTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 mod.process_one({"url": "https://youtu.be/one"})
         argv = run.call_args[0][0]
-        self.assertEqual(argv[argv.index("--cookies-from-browser") + 1], "chrome+gnomekeyring")
+        self.assertEqual(argv[argv.index("--cookies-from-browser") + 1], "chrome+gnomekeyring:Default")
 
     def test_process_unit_path_has_uvx_before_the_system_dirs(self):
         unit = (ROOT / "systemd" / "video-digest-process.service").read_text()
