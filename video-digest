@@ -47,7 +47,8 @@ TELEGRAM_LIMIT = 4096  # per message, counted in UTF-16 code units after entity 
 SUMMARY_TIMEOUT = 300
 GRAB_TIMEOUT = 1800
 # The keyring is named: under systemd there is no desktop session in the environment, so
-# yt-dlp guessed the wrong keyring, read no TikTok cookies, and TikTok asked for a login.
+# yt-dlp guessed the wrong keyring, read no TikTok cookies, and TikTok asked for a login. The profile is named because yt-dlp
+# otherwise reads the one used last, which may have no TikTok login.
 GRAB_DEFAULT = "grab --no-video --cookies-from-browser chrome+gnomekeyring:Default"
 
 PROMPT = """You work for Ivan, an Android and Flutter developer with 15 years of experience who \
